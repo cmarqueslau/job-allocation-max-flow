@@ -5,6 +5,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 import java.util.Scanner;
+import java.io.PrintWriter;
 
 public class Main {
     public static void main(String[] args) throws IOException {
@@ -20,8 +21,7 @@ public class Main {
             limiteDepto[d] = scanner.nextInt();
         }
 
-        record Vaga(int depto, int capacidade) {
-        }
+        record Vaga(int depto, int capacidade) {}
         Vaga[] vagas = new Vaga[V];
         for (int i = 0; i < V; i++) {
             int v = scanner.nextInt();
@@ -82,7 +82,37 @@ public class Main {
         }
         System.out.println("Fluxo máximo encontrado: "+maxFlow);
 
-        // falta gerar o arquivo de saída
+        int[] totalPorVaga = new int[V];
+        int[] totalPorDepto = new int[D];
+        
+        try (PrintWriter saida = new PrintWriter("saida.txt")) {
+            saida.println(maxFlow);
+            for (FlowEdge edge : arestasCandidatoVaga) {
+                if (edge.flow() == 1) {
+                    int c = edge.from() - 1;
+                    int v = edge.to() - C - 1;
+                    saida.println(c + " " + v);
+                    totalPorVaga[v]++;
+                    totalPorDepto[vagas[v].depto()]++;
+                }
+            }
+
+            saida.println("DEPARTAMENTOS");
+
+            for (int d = 0; d < D; d++) {
+                saida.println(d + " " + totalPorDepto[d]);
+            }
+        }
+
+        System.out.println("Total por vaga:");
+        for (int v = 0; v < V; v++) {
+            System.out.println(v + " " + totalPorVaga[v]);
+        }
+
+        System.out.println("Total por departamento:");
+        for (int d = 0; d < D; d++) {
+            System.out.println(d + " " + totalPorDepto[d]);
+        }
     }
 
     static FlowEdge[] BFS(FlowNetwork network, int numvertices) {
